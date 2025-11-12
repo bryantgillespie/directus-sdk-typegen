@@ -21,7 +21,7 @@ export function singularize(word: string): string {
 		return word.slice(0, -3) + 'y';
 	}
 
-	if (word.endsWith('es') && ['ch', 'sh', 'ss', 'x'].some((ending) => word.endsWith(ending))) {
+	if (word.endsWith('es') && ['ch', 'sh', 'ss', 'x'].some((ending) => word.slice(0,-2).endsWith(ending))) {
 		return word.slice(0, -2);
 	}
 
