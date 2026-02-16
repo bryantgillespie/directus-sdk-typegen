@@ -17,7 +17,7 @@ export function pascalCase(value: string): string {
 export function singularize(word: string): string {
 	if (!word || typeof word !== 'string') return '';
 
-	if (word.endsWith('ies') && word.length > 3) {
+	if (word.endsWith('ies') && word.length > 3 && word.toLowercase() !== 'species' | 'series') {
 		return word.slice(0, -3) + 'y';
 	}
 
