@@ -159,6 +159,10 @@ export function determineFieldType(field: any): string {
 		return 'string[]';
 	}
 
+  if (['timestamp', 'dateTime', 'date'].includes(field.type)) {
+    return "'datetime'"
+  }
+
 	if (['integer', 'bigInteger', 'float', 'decimal'].includes(field.type)) {
 		return 'number';
 	}
