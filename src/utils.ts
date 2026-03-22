@@ -127,51 +127,51 @@ export function determineFieldType(field: any): string {
 
 		return unionOfChoices;
 	}
+	switch (field.type) {
+		case 'boolean':
+			return 'boolean';
+		case 'json':
+			if (field.meta?.options?.fields) {
+				const nestedFields = field.meta.options?.fields;
 
-	if (field.type === 'json') {
-		if (field.meta?.options?.fields) {
-			const nestedFields = field.meta.options?.fields;
+				if (Array.isArray(nestedFields) && nestedFields.length > 0) {
+					const nestedTypes = nestedFields.map((nestedField: any) => {
+						const fieldType = determineFieldType(nestedField); // Reuse the same function
+						return `${nestedField.field}: ${fieldType}`;
+					});
 
-			if (Array.isArray(nestedFields) && nestedFields.length > 0) {
-				const nestedTypes = nestedFields.map((nestedField: any) => {
-					const fieldType = determineFieldType(nestedField); // Reuse the same function
-					return `${nestedField.field}: ${fieldType}`;
-				});
+					return `Array<{ ${nestedTypes.join('; ')} }>`;
+				}
 
-				return `Array<{ ${nestedTypes.join('; ')} }>`;
+				return 'unknown[]';
 			}
 
-			return 'unknown[]';
-		}
+			if (field.meta?.interface === 'input-code') {
+				return 'Record<string, any>';
+			}
 
-		if (field.meta?.interface === 'input-code') {
-			return 'Record<string, any>';
-		}
+			if (field.meta?.interface === 'tags') {
+				return 'string[]';
+			}
 
-		if (field.meta?.interface === 'tags') {
-			return 'string[]';
-		}
-
-		return "'json'";
+			return "'json'";
+		case 'csv':
+			return "'csv'";
+		case 'dateTime':
+		case 'timestamp':
+			return "'datetime'";
+		case 'date':
+			return "'date'";
+		case 'time':
+			return "'time'";
+		case 'integer':
+		case 'bigInteger':
+		case 'float':
+		case 'decimal':
+			return 'number';
+		default:
+			return 'string';
 	}
-
-	if (field.type === 'csv') {
-		return 'string[]';
-	}
-
-  if (['timestamp', 'dateTime', 'date'].includes(field.type)) {
-    return "'datetime'"
-  }
-
-	if (['integer', 'bigInteger', 'float', 'decimal'].includes(field.type)) {
-		return 'number';
-	}
-
-	if (field.type === 'boolean') {
-		return 'boolean';
-	}
-
-	return 'string';
 }
 
 export function escapeStringLiteral(value: unknown): string {
